@@ -73,7 +73,7 @@ function initTopPage(): void {
   let highPass: BiquadFilterNode | null = null;
   let gainNode: GainNode | null = null;
   let analyserFallback: AnalyserNode | null = null;
-  let analyserBuf: Float32Array | null = null;
+  let analyserBuf: Float32Array<ArrayBuffer> | null = null;
 
   let currentVideoId: string | null = null;
   let prefetchedNextId: string | null = null;
