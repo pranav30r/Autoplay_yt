@@ -1,0 +1,4 @@
+node_modules/
+pwa/dist/
+.vite/
+*.log

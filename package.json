@@ -1,0 +1,22 @@
+{
+  "name": "autoplay-yt",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "build:ext": "node scripts/build-extension.mjs",
+    "build:pwa": "vite build pwa",
+    "dev:pwa": "vite pwa",
+    "build": "npm run typecheck && npm run build:ext && npm run build:pwa"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.3.10",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.7.3",
+    "vite": "^6.1.0",
+    "vitest": "^3.0.5"
+  }
+}
