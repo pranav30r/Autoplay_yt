@@ -72,6 +72,8 @@ function initTopPage(): void {
   let lowShelf: BiquadFilterNode | null = null;
   let highPass: BiquadFilterNode | null = null;
   let gainNode: GainNode | null = null;
+  let analyserFallback: AnalyserNode | null = null;
+  let analyserBuf: Float32Array | null = null;
 
   let currentVideoId: string | null = null;
   let prefetchedNextId: string | null = null;
@@ -218,40 +220,82 @@ function initTopPage(): void {
     if (tappedElements.has(video)) return;
     tappedElements.add(video);
 
-    audioCtx = new AudioContext();
-    await audioCtx.audioWorklet.addModule(
-      chrome.runtime.getURL("dist/energy-worklet.js")
-    );
+    try {
+      audioCtx = new AudioContext();
+      const src = audioCtx.createMediaElementSource(video);
 
-    const src = audioCtx.createMediaElementSource(video);
-    lowShelf = audioCtx.createBiquadFilter();
-    lowShelf.type = "lowshelf";
-    lowShelf.frequency.value = 200;
-    lowShelf.gain.value = 0;
+      lowShelf = audioCtx.createBiquadFilter();
+      lowShelf.type = "lowshelf";
+      lowShelf.frequency.value = 200;
+      lowShelf.gain.value = 0;
 
-    highPass = audioCtx.createBiquadFilter();
-    highPass.type = "highpass";
-    highPass.frequency.value = 20;
+      highPass = audioCtx.createBiquadFilter();
+      highPass.type = "highpass";
+      highPass.frequency.value = 20;
 
-    gainNode = audioCtx.createGain();
-    gainNode.gain.value = 1;
+      gainNode = audioCtx.createGain();
+      gainNode.gain.value = 1;
 
-    const tapNode = new AudioWorkletNode(audioCtx, "energy-tap");
-    tapNode.port.onmessage = (ev: MessageEvent<{ rms: number; time: number }>) => {
-      energyTape.push(ev.data.rms, ev.data.time);
-    };
+      src.connect(lowShelf);
+      lowShelf.connect(highPass);
+      highPass.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
 
-    src.connect(lowShelf);
-    lowShelf.connect(highPass);
-    highPass.connect(gainNode);
-    gainNode.connect(audioCtx.destination);
-    src.connect(tapNode);
-
-    video.addEventListener("play", () => {
-      if (audioCtx && audioCtx.state === "suspended") {
-        void audioCtx.resume();
+      try {
+        await audioCtx.audioWorklet.addModule(
+          chrome.runtime.getURL("dist/energy-worklet.js")
+        );
+        const tapNode = new AudioWorkletNode(audioCtx, "energy-tap");
+        tapNode.port.onmessage = (
+          ev: MessageEvent<{ rms: number; time: number }>
+        ) => {
+          energyTape.push(ev.data.rms, ev.data.time);
+        };
+        src.connect(tapNode);
+        console.log("[Automix] AudioWorklet energy tap attached.");
+      } catch (workletErr) {
+        console.warn(
+          "[Automix] AudioWorklet blocked/unavailable, using AnalyserNode fallback:",
+          workletErr
+        );
+        analyserFallback = audioCtx.createAnalyser();
+        analyserFallback.fftSize = 1024;
+        analyserBuf = new Float32Array(analyserFallback.fftSize);
+        src.connect(analyserFallback);
       }
-    });
+
+      const tryResume = () => {
+        if (audioCtx && audioCtx.state === "suspended") {
+          void audioCtx.resume().then(() => {
+            if (audioCtx?.state === "running" && statusEl.textContent === "tap page to activate") {
+              statusEl.textContent = "ready";
+            }
+          });
+        }
+      };
+
+      tryResume();
+      if (audioCtx.state === "suspended") {
+        statusEl.textContent = "tap page to activate";
+      }
+      video.addEventListener("play", tryResume);
+      document.addEventListener("pointerdown", tryResume, { passive: true });
+      document.addEventListener("keydown", tryResume, { passive: true });
+    } catch (err) {
+      console.error("[Automix] Failed to attach Web Audio graph:", err);
+      statusEl.textContent = "audio tap error";
+    }
+  };
+
+  const sampleAnalyserFallback = () => {
+    if (analyserFallback && analyserBuf && audioCtx && audioCtx.state === "running") {
+      analyserFallback.getFloatTimeDomainData(analyserBuf);
+      let sq = 0;
+      for (let i = 0; i < analyserBuf.length; i++) {
+        sq += analyserBuf[i] * analyserBuf[i];
+      }
+      energyTape.push(Math.sqrt(sq / analyserBuf.length), audioCtx.currentTime);
+    }
   };
 
   const resetFiltersAndFadeIn = (fadeSec = 0.15) => {
@@ -306,6 +350,7 @@ function initTopPage(): void {
     const startWait = performance.now();
     await new Promise<void>((resolve) => {
       const poll = () => {
+        sampleAnalyserFallback();
         if (
           energyTape.hasSound() ||
           video.currentTime > 12 ||
@@ -392,11 +437,13 @@ function initTopPage(): void {
         await new Promise((r) => setTimeout(r, 1200));
       }
 
-      const nextBtn = document.querySelector<HTMLButtonElement>(".ytp-next-button");
-      if (!nextBtn) {
+      const nextBtn = document.querySelector<HTMLElement>(".ytp-next-button");
+      if (!nextBtn || nextBtn.getAttribute("aria-disabled") === "true") {
         resetFiltersAndFadeIn(0.15);
         return;
       }
+      statusEl.textContent = "switching...";
+      console.log("[Automix] Triggering next track.");
       nextBtn.click();
 
       const nextVideo = await waitForNextVideoReady(prevId);
@@ -423,6 +470,7 @@ function initTopPage(): void {
     if (skipAdIfPresent(video)) return;
 
     void ensureGraph(video);
+    sampleAnalyserFallback();
 
     const vid = getVideoIdFromUrl(location.href);
     if (vid && vid !== currentVideoId) {
