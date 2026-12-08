@@ -143,6 +143,9 @@ function initTopPage(): void {
   modeBtn.addEventListener("click", () => {
     mode = mode === "apple" ? "off" : "apple";
     localStorage.setItem(MODE_KEY, mode);
+    if (mode === "off") {
+      resetFiltersAndFadeIn(0.15);
+    }
     updateUi();
     statusEl.textContent = `mode: ${mode}`;
   });
@@ -263,9 +266,16 @@ function initTopPage(): void {
     gainNode.gain.linearRampToValueAtTime(1, now + fadeSec);
   };
 
-  const waitForNextVideoReady = (prevId: string): Promise<HTMLVideoElement> => {
+  const waitForNextVideoReady = (
+    prevId: string
+  ): Promise<HTMLVideoElement | null> => {
     return new Promise((resolve) => {
+      const started = performance.now();
       const check = () => {
+        if (performance.now() - started > 10000) {
+          resolve(null);
+          return;
+        }
         const v = document.querySelector<HTMLVideoElement>("video");
         const newId = getVideoIdFromUrl(location.href);
         if (v && skipAdIfPresent(v)) {
@@ -390,6 +400,12 @@ function initTopPage(): void {
       nextBtn.click();
 
       const nextVideo = await waitForNextVideoReady(prevId);
+      if (!nextVideo) {
+        resetFiltersAndFadeIn(0.15);
+        return;
+      }
+      currentVideoId = getVideoIdFromUrl(location.href);
+      prefetchedNextId = null;
       await ensureGraph(nextVideo);
       await runEntry(nextVideo);
     } finally {
@@ -400,7 +416,7 @@ function initTopPage(): void {
   // Monitor playback loop
   window.setInterval(() => {
     updateUi();
-    if (!isPlaylistWatchPage() || mode === "off") return;
+    if (!isPlaylistWatchPage() || mode === "off" || isTransitioning) return;
 
     const video = document.querySelector<HTMLVideoElement>("video");
     if (!video) return;

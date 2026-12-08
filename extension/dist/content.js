@@ -316,6 +316,9 @@
     modeBtn.addEventListener("click", () => {
       mode = mode === "apple" ? "off" : "apple";
       localStorage.setItem(MODE_KEY, mode);
+      if (mode === "off") {
+        resetFiltersAndFadeIn(0.15);
+      }
       updateUi();
       statusEl.textContent = `mode: ${mode}`;
     });
@@ -415,7 +418,12 @@
     };
     const waitForNextVideoReady = (prevId) => {
       return new Promise((resolve) => {
+        const started = performance.now();
         const check = () => {
+          if (performance.now() - started > 1e4) {
+            resolve(null);
+            return;
+          }
           const v = document.querySelector("video");
           const newId = getVideoIdFromUrl(location.href);
           if (v && skipAdIfPresent(v)) {
@@ -508,6 +516,12 @@
         }
         nextBtn.click();
         const nextVideo = await waitForNextVideoReady(prevId);
+        if (!nextVideo) {
+          resetFiltersAndFadeIn(0.15);
+          return;
+        }
+        currentVideoId = getVideoIdFromUrl(location.href);
+        prefetchedNextId = null;
         await ensureGraph(nextVideo);
         await runEntry(nextVideo);
       } finally {
@@ -516,7 +530,7 @@
     };
     window.setInterval(() => {
       updateUi();
-      if (!isPlaylistWatchPage() || mode === "off") return;
+      if (!isPlaylistWatchPage() || mode === "off" || isTransitioning) return;
       const video = document.querySelector("video");
       if (!video) return;
       if (skipAdIfPresent(video)) return;
