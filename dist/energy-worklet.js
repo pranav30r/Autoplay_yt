@@ -1,6 +1,6 @@
 "use strict";
 (() => {
-  // extension/src/energy-worklet.ts
+  // extension-src/energy-worklet.ts
   var EnergyTapProcessor = class extends AudioWorkletProcessor {
     accSq = 0;
     count = 0;

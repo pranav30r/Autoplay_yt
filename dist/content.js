@@ -1,6 +1,6 @@
 "use strict";
 (() => {
-  // extension/src/energyTape.ts
+  // extension-src/energyTape.ts
   var SILENCE_THRESHOLD_48DB = Math.pow(10, -48 / 20);
   var EnergyTape = class {
     maxRms = 0;
@@ -91,7 +91,7 @@
     }
   };
 
-  // extension/src/embedFrame.ts
+  // extension-src/embedFrame.ts
   function initEmbedFrame() {
     const tape = new EnergyTape();
     let ctx = null;
@@ -192,7 +192,7 @@
     if (initialVideo) void tapEmbedVideo(initialVideo);
   }
 
-  // extension/src/content.ts
+  // extension-src/content.ts
   var MODE_KEY = "yt_automix_mode";
   var EXP_KEY = "yt_automix_exp";
   function formatTime(sec) {

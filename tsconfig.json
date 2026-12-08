@@ -10,5 +10,5 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable", "WebWorker"],
     "types": ["vitest/globals", "chrome"]
   },
-  "include": ["core/**/*.ts", "pwa/**/*.ts", "extension/src/**/*.ts", "tests/**/*.ts"]
+  "include": ["core/**/*.ts", "pwa/**/*.ts", "extension-src/**/*.ts", "tests/**/*.ts"]
 }

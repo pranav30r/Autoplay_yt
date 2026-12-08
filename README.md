@@ -30,7 +30,7 @@ Developer mode in Chrome is completely free (only publishing publicly to the Chr
 1. Run `npm run build:ext` (included in `npm run build`).
 2. Open `chrome://extensions` in Chrome.
 3. Enable **Developer mode** (top-right toggle).
-4. Click **Load unpacked** and select the `extension/` folder.
+4. Click **Load unpacked** and select the root `YT AUTOPLAY EXTENSION` folder (where `manifest.json` lives).
 5. Open any YouTube playlist (`/watch?v=...&list=...`). Use the bottom-left pill to toggle **Apple / Off** or **2x** (experimental overlap).
 
 ## Tradeoffs & Known Limitations

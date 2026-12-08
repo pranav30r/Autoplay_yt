@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { EnergyTape } from "../extension/src/energyTape";
+import { EnergyTape } from "../extension-src/energyTape";
 import {
   extractBalancedJsonObject,
   findHookFromCaptionsJson3,
   findHookFromDomHeatmap,
   findHookFromHeatMarkers,
-} from "../extension/src/hookFinder";
+} from "../extension-src/hookFinder";
 
 describe("Extension: hookFinder", () => {
   it("extracts ytInitialPlayerResponse with string-aware balanced-brace scanner", () => {

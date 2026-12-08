@@ -2,10 +2,10 @@ import { build } from "esbuild";
 
 await build({
   entryPoints: [
-    "extension/src/content.ts",
-    "extension/src/energy-worklet.ts",
+    "extension-src/content.ts",
+    "extension-src/energy-worklet.ts",
   ],
-  outdir: "extension/dist",
+  outdir: "dist",
   bundle: true,
   format: "iife",
   target: ["chrome120"],
@@ -13,4 +13,4 @@ await build({
   minify: false,
 });
 
-console.log("Built extension/dist/content.js and extension/dist/energy-worklet.js");
+console.log("Built dist/content.js and dist/energy-worklet.js");
