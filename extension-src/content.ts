@@ -61,8 +61,8 @@ function skipAdIfPresent(video: HTMLVideoElement): boolean {
 
 function initTopPage(): void {
   let mode: ExtMode =
-    (localStorage.getItem(MODE_KEY) as ExtMode | null) ?? "apple";
-  if (mode !== "apple" && mode !== "off") mode = "apple";
+    (localStorage.getItem(MODE_KEY) as ExtMode | null) ?? "off";
+  if (mode !== "apple" && mode !== "off") mode = "off";
   let expOverlap = localStorage.getItem(EXP_KEY) === "1";
 
   const energyTape = new EnergyTape();
@@ -133,9 +133,8 @@ function initTopPage(): void {
   statusEl.textContent = "ready";
 
   const updateUi = () => {
-    const label = mode === "apple" ? "AutoMix: Apple" : "AutoMix: Off";
-    modeBtn.textContent = label;
-    modeBtn.style.background = mode === "off" ? "#475569" : "#fa243c";
+    modeBtn.textContent = mode === "apple" ? "AutoMix: ON" : "Start AutoMix";
+    modeBtn.style.background = mode === "off" ? "#16a34a" : "#fa243c";
     expBtn.textContent = expOverlap ? "2x: ON" : "2x: OFF";
     expBtn.style.borderColor = expOverlap ? "#22c55e" : "rgba(255,255,255,0.25)";
     expBtn.style.color = expOverlap ? "#4ade80" : "#cbd5e1";
@@ -147,9 +146,18 @@ function initTopPage(): void {
     localStorage.setItem(MODE_KEY, mode);
     if (mode === "off") {
       resetFiltersAndFadeIn(0.15);
+      statusEl.textContent = "stopped";
+    } else {
+      const video = document.querySelector<HTMLVideoElement>("video");
+      if (video) {
+        void ensureGraph(video);
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        void audioCtx.resume();
+      }
+      statusEl.textContent = "active (Apple style)";
     }
     updateUi();
-    statusEl.textContent = `mode: ${mode}`;
   });
 
   expBtn.addEventListener("click", () => {
