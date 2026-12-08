@@ -1,0 +1,9 @@
+{
+  "name": "AutoMix Local",
+  "short_name": "AutoMix",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#fa243c",
+  "description": "Local-first DJ playlist automixer using Web Audio API"
+}

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f172a" />
+    <title>AutoMix Local — DJ Playlist Mixer</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="header">
+        <div>
+          <h1>AutoMix Local</h1>
+          <p class="subtitle">100% on-device Web Audio DJ transitions. Nothing leaves your browser.</p>
+        </div>
+        <button id="theme-toggle" class="btn btn-secondary" type="button" aria-label="Toggle theme">
+          Theme
+        </button>
+      </header>
+
+      <section id="drop-zone" class="drop-zone" tabindex="0">
+        <input id="file-input" type="file" accept="audio/*" multiple hidden />
+        <p><strong>Drop audio files here</strong> or <button id="pick-files" class="link-btn" type="button">choose files</button></p>
+        <p class="hint">MP3, WAV, FLAC, M4A, OGG — decoded and analyzed locally in a Web Worker</p>
+      </section>
+
+      <section class="controls">
+        <div class="action-group">
+          <button id="play-mix" class="btn btn-primary" type="button" disabled>Play mix</button>
+          <button id="preview-transition" class="btn btn-secondary" type="button" disabled>Preview first transition</button>
+          <button id="stop-btn" class="btn btn-danger" type="button" disabled>Stop</button>
+        </div>
+      </section>
+
+      <div id="status-bar" class="status-bar" role="status" aria-live="polite">
+        Add at least 2 tracks to start mixing.
+      </div>
+
+      <section class="playlist-section">
+        <h2>Playlist</h2>
+        <div class="table-wrap">
+          <table class="track-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Track</th>
+                <th>BPM</th>
+                <th>Key</th>
+                <th>Hook</th>
+                <th>Out Point</th>
+                <th>Next Mix</th>
+              </tr>
+            </thead>
+            <tbody id="track-list"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
