@@ -436,7 +436,7 @@
       if (gainNode && audioCtx) {
         gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
       }
-      video.muted = true;
+      video.muted = false;
       video.playbackRate = 16;
       const startWait = performance.now();
       await new Promise((resolve) => {
@@ -450,7 +450,6 @@
         poll();
       });
       video.playbackRate = 1;
-      video.muted = false;
       if (video.currentTime > 0.25) {
         video.currentTime = Math.max(0, video.currentTime - 0.25);
       }

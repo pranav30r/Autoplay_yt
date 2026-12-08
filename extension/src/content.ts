@@ -285,11 +285,12 @@ function initTopPage(): void {
   const runEntry = async (video: HTMLVideoElement) => {
     energyTape.reset();
 
-    // Apple style: skip silent intro at 16x muted until energy tape shows sound
+    // Apple style: skip silent intro at 16x with output gain=0 (do not set video.muted=true,
+    // which zeroes MediaElementAudioSourceNode and blinds the energy tape).
     if (gainNode && audioCtx) {
       gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
     }
-    video.muted = true;
+    video.muted = false;
     video.playbackRate = 16;
 
     const startWait = performance.now();
@@ -309,7 +310,6 @@ function initTopPage(): void {
     });
 
     video.playbackRate = 1;
-    video.muted = false;
     if (video.currentTime > 0.25) {
       video.currentTime = Math.max(0, video.currentTime - 0.25);
     }
